@@ -2,9 +2,28 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Clock, Search } from "lucide-react";
 import type { ChapterServer } from "@/lib/types";
 import { chapterSlugFromApi } from "@/lib/utils";
+
+function formatChapterTime(raw?: string): string {
+  if (!raw) return "";
+  // API trả về ISO string hoặc Unix timestamp (số giây)
+  const num = Number(raw);
+  const d = isNaN(num) ? new Date(raw) : new Date(num * 1000);
+  if (isNaN(d.getTime())) return "";
+  const diff = Date.now() - d.getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "Vừa xong";
+  if (m < 60) return `${m} phút trước`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} giờ trước`;
+  const days = Math.floor(h / 24);
+  if (days < 30) return `${days} ngày trước`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} tháng trước`;
+  return d.toLocaleDateString("vi-VN");
+}
 
 export default function ChapterList({
   comicSlug,
@@ -46,6 +65,7 @@ export default function ChapterList({
         )}
         {filtered.map((c) => {
           const slug = chapterSlugFromApi(c.chapter_api_data);
+          const time = formatChapterTime(c.chapter_time);
           return (
             <li key={c.chapter_api_data} className="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
               <Link
@@ -53,11 +73,19 @@ export default function ChapterList({
                 className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800"
               >
                 <span className="font-medium">Chương {c.chapter_name}</span>
-                {c.chapter_title && (
-                  <span className="ml-3 line-clamp-1 max-w-[60%] text-xs text-zinc-500">
-                    {c.chapter_title}
-                  </span>
-                )}
+                <div className="ml-3 flex shrink-0 items-center gap-3">
+                  {c.chapter_title && (
+                    <span className="line-clamp-1 max-w-[120px] text-xs text-zinc-500">
+                      {c.chapter_title}
+                    </span>
+                  )}
+                  {time && (
+                    <span className="flex items-center gap-1 whitespace-nowrap text-xs text-zinc-400">
+                      <Clock className="h-3 w-3" />
+                      {time}
+                    </span>
+                  )}
+                </div>
               </Link>
             </li>
           );

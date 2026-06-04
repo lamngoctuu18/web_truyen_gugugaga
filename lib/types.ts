@@ -16,6 +16,7 @@ export interface ChapterItem {
   chapter_name: string;
   chapter_title?: string;
   chapter_api_data: string;
+  chapter_time?: string;
 }
 
 export interface ChapterServer {
