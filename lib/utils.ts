@@ -59,3 +59,12 @@ export function chapterSlugFromApi(url: string): string {
   const parts = url.split("/").filter(Boolean);
   return parts[parts.length - 1] || "";
 }
+
+export function getChapterCount(chaptersLatest?: { chapter_name: string }[] | null): number {
+  if (!chaptersLatest || chaptersLatest.length === 0) return 0;
+  const counts = chaptersLatest
+    .map((c) => parseFloat(c.chapter_name))
+    .filter((n) => !isNaN(n));
+  return counts.length > 0 ? Math.max(...counts) : 0;
+}
+
